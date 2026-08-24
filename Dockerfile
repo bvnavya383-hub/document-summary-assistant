@@ -1,4 +1,4 @@
-FROM maven:3.9.16-eclipse-temurin-25-noble
+FROM maven:3.9.16-eclipse-temurin-26-noble
 
 RUN apt-get update \
     && apt-get install -y tesseract-ocr tesseract-ocr-eng \
