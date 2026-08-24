@@ -30,11 +30,19 @@ public class DocumentController {
 
     private final Tika tika = new Tika();
 
+    // Uses environment variables when deployed.
+    // Falls back to your Windows Tesseract installation locally.
     private static final String TESSERACT_PATH =
-            "C:\\Program Files\\Tesseract-OCR\\tesseract.exe";
+            System.getenv().getOrDefault(
+                    "TESSERACT_PATH",
+                    "C:\\Program Files\\Tesseract-OCR\\tesseract.exe"
+            );
 
     private static final String TESSDATA_PATH =
-            "C:\\Program Files\\Tesseract-OCR\\tessdata";
+            System.getenv().getOrDefault(
+                    "TESSDATA_PATH",
+                    "C:\\Program Files\\Tesseract-OCR\\tessdata"
+            );
 
     @PostMapping("/summarize")
     public ResponseEntity<?> summarize(
@@ -93,13 +101,13 @@ public class DocumentController {
                 text = extractTextWithTesseract(file);
 
                 if (!containsMeaningfulText(text)) {
+
                     return ResponseEntity.badRequest()
                             .body(Map.of(
                                     "error",
                                     "No readable text was found in this image. Please upload an image containing clear text."
                             ));
                 }
-
             }
 
             // =====================================================
@@ -113,6 +121,7 @@ public class DocumentController {
                 );
 
                 if (text == null || text.trim().isEmpty()) {
+
                     return ResponseEntity.badRequest()
                             .body(Map.of(
                                     "error",
@@ -124,7 +133,7 @@ public class DocumentController {
             text = cleanText(text);
 
             // =====================================================
-            // SUMMARY
+            // SMART SUMMARY
             // =====================================================
 
             String summary =
@@ -207,7 +216,8 @@ public class DocumentController {
         File languageFile =
                 new File(
                         TESSDATA_PATH
-                                + "\\eng.traineddata"
+                                + File.separator
+                                + "eng.traineddata"
                 );
 
         if (!languageFile.exists()) {
@@ -552,10 +562,7 @@ public class DocumentController {
                         sentences.length
                 );
 
-        // ---------------------------------------------------------
         // Calculate word frequency
-        // ---------------------------------------------------------
-
         Map<String, Integer> wordFrequency =
                 new LinkedHashMap<>();
 
@@ -588,10 +595,7 @@ public class DocumentController {
             }
         }
 
-        // ---------------------------------------------------------
         // Score each sentence
-        // ---------------------------------------------------------
-
         List<SentenceScore> scoredSentences =
                 new ArrayList<>();
 
@@ -621,10 +625,7 @@ public class DocumentController {
                 ).reversed()
         );
 
-        // ---------------------------------------------------------
-        // Select the important sentences
-        // ---------------------------------------------------------
-
+        // Select important sentences
         List<SentenceScore> selected =
                 new ArrayList<>();
 
@@ -640,7 +641,7 @@ public class DocumentController {
             );
         }
 
-        // Put them back in original order
+        // Restore original document order
         selected.sort(
                 Comparator.comparingInt(
                         SentenceScore::position
@@ -706,12 +707,12 @@ public class DocumentController {
                     );
         }
 
-        // Small bonus for longer informative sentences
+        // Bonus for longer informative sentences
         if (words.length >= 8) {
             score += 2;
         }
 
-        // Prefer sentences with key-information words
+        // Bonus for key-information words
         String lowerSentence =
                 sentence.toLowerCase();
 
