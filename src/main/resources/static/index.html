@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Document Summary Assistant</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            color: #1e293b;
+        }
+
+        /* HEADER */
+
+        .header {
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* MAIN */
+
+        .main {
+            width: 90%;
+            max-width: 1100px;
+            margin: 15px auto 60px;
+        }
+
+        /* HERO */
+
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            background: white;
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .hero-text {
+            flex: 1;
+        }
+
+        .hero-text h1 {
+            font-size: 45px;
+            line-height: 1.15;
+            margin: 0 0 20px;
+            color: #172554;
+        }
+
+        .hero-text h1 span {
+            color: #2563eb;
+        }
+
+        .hero-text p {
+            font-size: 18px;
+            line-height: 1.7;
+            color: #64748b;
+            max-width: 560px;
+        }
+
+        .hero-subtitle {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* HERO IMAGE */
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .illustration {
+            width: 270px;
+            height: 270px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dbeafe, #eef2ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.15);
+        }
+
+        .document {
+            width: 130px;
+            height: 165px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            padding: 20px;
+            position: relative;
+        }
+
+        .document::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-top: 35px solid #bfdbfe;
+            border-left: 35px solid transparent;
+        }
+
+        .document-line {
+            height: 7px;
+            background: #bfdbfe;
+            border-radius: 5px;
+            margin-bottom: 12px;
+        }
+
+        .document-line.short {
+            width: 65%;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 38px;
+        }
+
+        .sparkle.one {
+            top: 25px;
+            right: 25px;
+        }
+
+        .sparkle.two {
+            bottom: 25px;
+            left: 20px;
+            font-size: 28px;
+        }
+
+        /* UPLOAD SECTION */
+
+        .upload-section {
+            margin-top: 30px;
+            background: white;
+            border-radius: 22px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 25px;
+            color: #172554;
+            margin-top: 0;
+        }
+
+        .section-description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        /* SUMMARY LENGTH */
+
+        .length-section {
+            margin: 10px 0 25px;
+        }
+
+        .length-section h3 {
+            color: #172554;
+            margin-bottom: 15px;
+        }
+
+        .length-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .length-options label {
+            cursor: pointer;
+        }
+
+        .length-options input {
+            display: none;
+        }
+
+        .length-options span {
+            display: inline-block;
+            padding: 10px 22px;
+            border: 2px solid #bfdbfe;
+            border-radius: 10px;
+            color: #2563eb;
+            font-weight: bold;
+            background: #f8fbff;
+            transition: 0.2s ease;
+        }
+
+        .length-options span:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .length-options input:checked + span {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* UPLOAD BOX */
+
+        .upload-box {
+            border: 2px dashed #93c5fd;
+            border-radius: 18px;
+            padding: 40px 25px;
+            background: #f8fbff;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        /* DRAG ACTIVE */
+
+        .upload-box.drag-active {
+            border-color: #2563eb;
+            background: #dbeafe;
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .upload-box h2 {
+            margin: 8px 0;
+            color: #1e293b;
+        }
+
+        .upload-box p {
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .drag-text {
+            color: #2563eb !important;
+            font-weight: bold;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #2563eb;
+            min-height: 20px;
+        }
+
+        /* FILE INFO */
+
+        .file-info {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .file-info p {
+            margin: 7px 0;
+            color: #475569;
+        }
+
+        /* BUTTON */
+
+        button {
+            margin-top: 25px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            border: none;
+            padding: 15px 38px;
+            border-radius: 11px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: bold;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(37, 99, 235, 0.3);
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* LOADING */
+
+        #loading {
+            display: none;
+            margin-top: 22px;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 19px;
+            height: 19px;
+            border: 3px solid #bfdbfe;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* RESULT */
+
+        #result {
+            display: none;
+            margin-top: 30px;
+            background: white;
+            border-radius: 22px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+        }
+
+        .result-title {
+            color: #172554;
+            font-size: 27px;
+            margin-top: 0;
+        }
+
+        .success {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .result-card {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            color: #1e3a8a;
+            margin-top: 0;
+        }
+
+        .summary-text {
+            line-height: 1.8;
+            color: #475569;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* KEY POINTS */
+
+        .key-points {
+            padding-left: 22px;
+        }
+
+        .key-points li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        /* SUGGESTIONS */
+
+        .suggestions {
+            padding-left: 22px;
+        }
+
+        .suggestions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 35px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 750px) {
+
+            .hero {
+                flex-direction: column;
+                padding: 30px;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 34px;
+            }
+
+            .hero-text p {
+                font-size: 16px;
+            }
+
+            .illustration {
+                width: 220px;
+                height: 220px;
+            }
+
+            .header {
+                padding: 15px 5%;
+            }
+
+            .badge {
+                display: none;
+            }
+
+            .upload-section {
+                padding: 25px;
+            }
+
+            .length-options {
+                gap: 10px;
+            }
+
+            .length-options span {
+                padding: 9px 16px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<header class="header">
+
+    <div class="logo">
+        📚 DocuSummarizer
+    </div>
+
+    <div class="badge">
+        AI DOCUMENT ASSISTANT
+    </div>
+
+</header>
+
+
+<main class="main">
+
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-text">
+
+            <div class="hero-subtitle">
+                ✨ SMART DOCUMENT ANALYSIS
+            </div>
+
+            <h1>
+                Summarize Your
+                <span>Documents</span>
+                Easily
+            </h1>
+
+            <p>
+                Upload your document and transform
+                lengthy content into a clear,
+                concise and useful summary.
+                Save time and focus on what matters.
+            </p>
+
+        </div>
+
+
+        <div class="hero-image">
+
+            <div class="illustration">
+
+                <div class="document">
+
+                    <div class="document-line"></div>
+                    <div class="document-line"></div>
+                    <div class="document-line short"></div>
+                    <div class="document-line"></div>
+                    <div class="document-line short"></div>
+
+                </div>
+
+                <div class="sparkle one">
+                    ✨
+                </div>
+
+                <div class="sparkle two">
+                    ⭐
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- UPLOAD SECTION -->
+
+    <section class="upload-section">
+
+        <h2 class="section-title">
+            📤 Upload Your Document
+        </h2>
+
+        <p class="section-description">
+            Upload a PDF, PPT, PPTX, TXT or image/scanned document.
+        </p>
+
+
+        <!-- SUMMARY LENGTH -->
+
+        <div class="length-section">
+
+            <h3>
+                📏 Choose Summary Length
+            </h3>
+
+            <div class="length-options">
+
+                <label>
+                    <input
+                        type="radio"
+                        name="summaryLength"
+                        value="short">
+
+                    <span>
+                        Short
+                    </span>
+                </label>
+
+
+                <label>
+                    <input
+                        type="radio"
+                        name="summaryLength"
+                        value="medium"
+                        checked>
+
+                    <span>
+                        Medium
+                    </span>
+                </label>
+
+
+                <label>
+                    <input
+                        type="radio"
+                        name="summaryLength"
+                        value="long">
+
+                    <span>
+                        Long
+                    </span>
+                </label>
+
+            </div>
+
+        </div>
+
+
+        <!-- UPLOAD / DRAG AND DROP -->
+
+        <div
+            class="upload-box"
+            id="uploadBox">
+
+            <div class="upload-icon">
+                📄
+            </div>
+
+            <h2>
+                Choose or Drop Your Document
+            </h2>
+
+            <p>
+                Click here to browse files
+            </p>
+
+            <p class="drag-text">
+                Or drag and drop your file here
+            </p>
+
+            <input
+                type="file"
+                id="fileInput"
+                accept=".pdf,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
+
+            <div
+                id="fileName"
+                class="file-name">
+
+                No file selected
+
+            </div>
+
+        </div>
+
+
+        <!-- FILE INFORMATION -->
+
+        <div
+            id="fileInfo"
+            class="file-info">
+
+            <p>
+                <strong>📄 File:</strong>
+                <span id="infoName"></span>
+            </p>
+
+            <p>
+                <strong>📦 Size:</strong>
+                <span id="infoSize"></span>
+            </p>
+
+            <p>
+                <strong>📁 Type:</strong>
+                <span id="infoType"></span>
+            </p>
+
+        </div>
+
+
+        <!-- BUTTON -->
+
+        <button
+            id="summarizeBtn"
+            onclick="summarizeDocument()">
+
+            ✨ Summarize Document
+
+        </button>
+
+
+        <!-- LOADING -->
+
+        <div id="loading">
+
+            <span class="spinner"></span>
+
+            Processing your document...
+
+        </div>
+
+    </section>
+
+
+    <!-- RESULT -->
+
+    <section id="result">
+
+        <h2 class="result-title">
+            📝 Generated Summary
+        </h2>
+
+        <div id="resultContent"></div>
+
+    </section>
+
+
+    <div class="footer">
+
+        Document Summary Assistant •
+        Powered by Spring Boot
+
+    </div>
+
+
+</main>
+
+
+<script>
+
+
+/* =====================================================
+   FILE ELEMENTS
+   ===================================================== */
+
+const fileInput =
+    document.getElementById("fileInput");
+
+const uploadBox =
+    document.getElementById("uploadBox");
+
+
+/* =====================================================
+   CLICK UPLOAD BOX
+   ===================================================== */
+
+uploadBox.addEventListener("click", function() {
+
+    fileInput.click();
+
+});
+
+
+/* =====================================================
+   FILE SELECTED
+   ===================================================== */
+
+fileInput.addEventListener("change", function() {
+
+    if (fileInput.files.length > 0) {
+
+        handleFile(fileInput.files[0]);
+
+    }
+
+});
+
+
+/* =====================================================
+   DRAG ENTER
+   ===================================================== */
+
+uploadBox.addEventListener("dragenter", function(event) {
+
+    event.preventDefault();
+
+    uploadBox.classList.add("drag-active");
+
+});
+
+
+/* =====================================================
+   DRAG OVER
+   ===================================================== */
+
+uploadBox.addEventListener("dragover", function(event) {
+
+    event.preventDefault();
+
+    uploadBox.classList.add("drag-active");
+
+});
+
+
+/* =====================================================
+   DRAG LEAVE
+   ===================================================== */
+
+uploadBox.addEventListener("dragleave", function(event) {
+
+    event.preventDefault();
+
+    uploadBox.classList.remove("drag-active");
+
+});
+
+
+/* =====================================================
+   DROP FILE
+   ===================================================== */
+
+uploadBox.addEventListener("drop", function(event) {
+
+    event.preventDefault();
+
+    uploadBox.classList.remove("drag-active");
+
+    const files = event.dataTransfer.files;
+
+    if (files.length > 0) {
+
+        const file = files[0];
+
+        fileInput.files = files;
+
+        handleFile(file);
+
+    }
+
+});
+
+
+/* =====================================================
+   HANDLE FILE
+   ===================================================== */
+
+function handleFile(file) {
+
+    const fileName =
+        document.getElementById("fileName");
+
+    const fileInfo =
+        document.getElementById("fileInfo");
+
+    const allowedExtensions = [
+        ".pdf",
+        ".ppt",
+        ".pptx",
+        ".txt",
+        ".jpg",
+        ".jpeg",
+        ".png"
+    ];
+
+    const fileNameLower =
+        file.name.toLowerCase();
+
+    const validFile =
+        allowedExtensions.some(function(extension) {
+
+            return fileNameLower.endsWith(extension);
+
+        });
+
+
+    if (!validFile) {
+
+        fileName.textContent =
+            "❌ Unsupported file type";
+
+        fileInfo.style.display = "none";
+
+        return;
+
+    }
+
+
+    fileName.textContent =
+        "📄 " + file.name;
+
+
+    document.getElementById("infoName").textContent =
+        file.name;
+
+
+    document.getElementById("infoSize").textContent =
+        formatFileSize(file.size);
+
+
+    document.getElementById("infoType").textContent =
+        file.type || "Document";
+
+
+    fileInfo.style.display = "block";
+
+}
+
+
+/* =====================================================
+   FILE SIZE
+   ===================================================== */
+
+function formatFileSize(bytes) {
+
+    if (bytes < 1024) {
+
+        return bytes + " B";
+
+    }
+
+    if (bytes < 1024 * 1024) {
+
+        return (
+            bytes / 1024
+        ).toFixed(2) + " KB";
+
+    }
+
+    return (
+        bytes / (1024 * 1024)
+    ).toFixed(2) + " MB";
+
+}
+
+
+/* =====================================================
+   SUMMARIZE DOCUMENT
+   ===================================================== */
+
+async function summarizeDocument() {
+
+
+    const result =
+        document.getElementById("result");
+
+
+    const resultContent =
+        document.getElementById("resultContent");
+
+
+    const loading =
+        document.getElementById("loading");
+
+
+    const button =
+        document.getElementById("summarizeBtn");
+
+
+    result.style.display = "none";
+
+
+    /* CHECK FILE */
+
+    if (fileInput.files.length === 0) {
+
+        result.style.display = "block";
+
+        resultContent.innerHTML =
+            '<p class="error">' +
+            '⚠️ Please upload a document first.' +
+            '</p>';
+
+        return;
+
+    }
+
+
+    const file =
+        fileInput.files[0];
+
+
+    /* CREATE FORM DATA */
+
+    const formData =
+        new FormData();
+
+
+    formData.append(
+        "file",
+        file
+    );
+
+
+    /* GET SUMMARY LENGTH */
+
+    const selectedLength =
+        document.querySelector(
+            'input[name="summaryLength"]:checked'
+        ).value;
+
+
+    /* SEND LENGTH TO BACKEND */
+
+    formData.append(
+        "length",
+        selectedLength
+    );
+
+
+    /* SHOW LOADING */
+
+    loading.style.display =
+        "block";
+
+    button.disabled =
+        true;
+
+
+    try {
+
+
+        /* SEND REQUEST */
+
+        const response =
+            await fetch(
+                "/api/summarize",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        /* READ JSON RESPONSE */
+
+        const data =
+            await response.json();
+
+
+        result.style.display =
+            "block";
+
+
+        /* ERROR */
+
+        if (!response.ok) {
+
+            const errorMessage =
+                data.error ||
+                "Something went wrong.";
+
+
+            resultContent.innerHTML =
+                '<p class="error">' +
+                '❌ ' +
+                escapeHtml(errorMessage) +
+                '</p>';
+
+
+            return;
+
+        }
+
+
+        /* SUCCESS */
+
+        let html =
+            '<p class="success">' +
+            '✅ Document processed successfully!' +
+            '</p>';
+
+
+        /* FILE NAME */
+
+        html +=
+            '<p>' +
+            '<strong>Document:</strong> ' +
+            escapeHtml(file.name) +
+            '</p>';
+
+
+        /* SUMMARY LENGTH */
+
+        html +=
+            '<p>' +
+            '<strong>Summary Length:</strong> ' +
+            escapeHtml(
+                selectedLength.charAt(0).toUpperCase() +
+                selectedLength.slice(1)
+            ) +
+            '</p>';
+
+
+        /* SUMMARY */
+
+        html +=
+            '<div class="result-card">' +
+
+            '<h3>📋 Summary</h3>' +
+
+            '<div class="summary-text">' +
+
+            escapeHtml(
+                data.summary || ""
+            ) +
+
+            '</div>' +
+
+            '</div>';
+
+
+        /* KEY POINTS */
+
+        if (
+            data.keyPoints &&
+            data.keyPoints.length > 0
+        ) {
+
+
+            html +=
+                '<div class="result-card">' +
+
+                '<h3>🔑 Key Points</h3>' +
+
+                '<ul class="key-points">';
+
+
+            data.keyPoints.forEach(
+                function(point) {
+
+                    html +=
+                        '<li>' +
+
+                        escapeHtml(point) +
+
+                        '</li>';
+
+                }
+            );
+
+
+            html +=
+                '</ul>' +
+                '</div>';
+
+        }
+
+
+        /* SUGGESTIONS */
+
+        if (
+            data.suggestions &&
+            data.suggestions.length > 0
+        ) {
+
+
+            html +=
+                '<div class="result-card">' +
+
+                '<h3>💡 Improvement Suggestions</h3>' +
+
+                '<ul class="suggestions">';
+
+
+            data.suggestions.forEach(
+                function(suggestion) {
+
+                    html +=
+                        '<li>' +
+
+                        escapeHtml(
+                            suggestion
+                        ) +
+
+                        '</li>';
+
+                }
+            );
+
+
+            html +=
+                '</ul>' +
+                '</div>';
+
+        }
+
+
+        /* SHOW RESULT */
+
+        resultContent.innerHTML =
+            html;
+
+
+        /* SCROLL TO RESULT */
+
+        result.scrollIntoView({
+            behavior: "smooth"
+        });
+
+
+    }
+
+    catch (error) {
+
+
+        result.style.display =
+            "block";
+
+
+        resultContent.innerHTML =
+            '<p class="error">' +
+            '❌ Error connecting to the server.' +
+            '</p>';
+
+    }
+
+
+    finally {
+
+
+        loading.style.display =
+            "none";
+
+
+        button.disabled =
+            false;
+
+    }
+
+}
+
+
+/* =====================================================
+   SECURITY
+   ===================================================== */
+
+function escapeHtml(text) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent =
+        text;
+
+    return div.innerHTML;
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
